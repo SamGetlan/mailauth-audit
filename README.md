@@ -2,11 +2,13 @@
 
 [![Live Web Checker](https://img.shields.io/badge/Web%20Checker-Live-10b981)](https://mailauth-api.getlancreations.workers.dev)
 [![RapidAPI](https://img.shields.io/badge/API-RapidAPI%20Hub-3b82f6)](https://rapidapi.com/SamGetlan/api/mailauth-audit-spf-10-lookup-dmarc-dkim-mta-sts)
+[![Apify Store](https://img.shields.io/badge/Apify%20Actor-Pay%20Per%20Event-ff9012)](https://apify.com/getlan_creations/mailauth-audit)
 
 Deterministic email deliverability and authentication auditor running on Cloudflare edge DNS-over-HTTPS.
 
 - **Free Interactive Web Checker:** https://mailauth-api.getlancreations.workers.dev
 - **Hosted REST API (Free tier + Bulk 25 domains/call):** https://rapidapi.com/SamGetlan/api/mailauth-audit-spf-10-lookup-dmarc-dkim-mta-sts
+- **No-Code / Bulk / AI Agent (MCP) on Apify Store:** https://apify.com/getlan_creations/mailauth-audit
 - **OpenAPI 3.0 Spec:** https://mailauth-api.getlancreations.workers.dev/openapi.json
 
 ## What It Audits
