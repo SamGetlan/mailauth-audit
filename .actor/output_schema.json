@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "MailAuth Domain Audit Output",
+  "description": "Structured email authentication and deliverability audit reports stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Domain Audit Reports",
+      "description": "Dataset items containing 0-100 deliverability scores, SPF lookup traces, DMARC/DKIM/MTA-STS/BIMI checks, issues, and copy-paste DNS fix records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

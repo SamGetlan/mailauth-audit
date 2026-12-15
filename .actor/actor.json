@@ -1,9 +1,10 @@
 {
   "actorSpecification": 1,
   "name": "mailauth-domain-deliverability-auditor",
-  "title": "MailAuth — Email Deliverability & Auth Auditor (SPF 10-Lookup, DMARC, DKIM, MTA-STS)",
+  "title": "MailAuth — Email Deliverability & Auth Auditor (SPF/DMARC/DKIM)",
   "description": "Bulk-audit domains for SPF 10-lookup PermErrors, DMARC enforcement, DKIM key strength, MTA-STS, TLS-RPT, BIMI, and MX providers. Returns 0-100 deliverability scores and copy-paste DNS fix records. MCP-ready.",
   "version": "1.0",
   "input": "./INPUT_SCHEMA.json",
+  "output": "./output_schema.json",
   "dockerfile": "./Dockerfile"
 }
