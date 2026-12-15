@@ -1,0 +1,12 @@
+name = "mailauth-api"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_NAME = "MailAuth Audit API"
+RAPIDAPI_URL = "https://rapidapi.com/SamGetlan/api/mailauth-audit-spf-10-lookup-dmarc-dkim-mta-sts"
+PUBLIC_DEMO_ENABLED = "true"
+
+# Set via `wrangler secret put RAPIDAPI_PROXY_SECRET` after creating your RapidAPI listing
+# Set via `wrangler secret put ADMIN_API_KEY` for direct/Apify/MCP access

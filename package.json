@@ -1,0 +1,22 @@
+{
+  "name": "mailauth-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deep Email Authentication & Domain Deliverability Audit API (SPF, DKIM, DMARC, MTA-STS, TLS-RPT, BIMI, MX) built on Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5",
+    "wrangler": "^3.109.0"
+  }
+}
