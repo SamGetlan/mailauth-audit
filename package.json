@@ -1,0 +1,12 @@
+{
+  "name": "mailauth-apify-actor",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}

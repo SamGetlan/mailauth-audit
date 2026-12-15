@@ -1,0 +1,21 @@
+{
+  "title": "MailAuth Bulk Domain Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Domains to Audit",
+      "type": "array",
+      "description": "List of domain names, URLs, or email addresses to audit (e.g. stripe.com, github.com).",
+      "editor": "stringList",
+      "prefill": ["stripe.com", "github.com"]
+    },
+    "selectors": {
+      "title": "Custom DKIM Selectors (Optional)",
+      "type": "array",
+      "description": "Optional custom DKIM selectors to probe in addition to automatic provider detection.",
+      "editor": "stringList"
+    }
+  },
+  "required": ["domains"]
+}
