@@ -1,14 +1,108 @@
-export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string {
+export interface SeoPageConfig {
+  path: string;
+  title: string;
+  metaDescription: string;
+  h1: string;
+  subtitle: string;
+  defaultDomain?: string;
+}
+
+export const MAILAUTH_SEO_PAGES: Record<string, SeoPageConfig> = {
+  "/": {
+    path: "/",
+    title: "MailAuth Audit — Free SPF 10-Lookup, DMARC, DKIM & MTA-STS Checker + API",
+    metaDescription:
+      "Instant email deliverability & authentication grader. Recursively check RFC 7208 SPF 10-lookup limits, DMARC policy, DKIM key strength, MTA-STS, TLS-RPT, and BIMI — with a developer REST & MCP API.",
+    h1: "Email Deliverability & Auth Grader for Developers",
+    subtitle:
+      "Audit any domain's SPF 10-lookup chain, DMARC, DKIM key strength, MTA-STS, TLS-RPT, BIMI, and MX providers in under a second—complete with copy-paste DNS fixes.",
+  },
+  "/spf-lookup-checker": {
+    path: "/spf-lookup-checker",
+    title: "Free SPF 10-DNS-Lookup Checker — Catch RFC 7208 PermErrors Online + API",
+    metaDescription:
+      "Recursively trace every SPF include and redirect mechanism, count exact RFC 7208 DNS lookups and void lookups, detect circular loops, and prevent silent SPF PermError delivery failures.",
+    h1: "Recursive SPF 10-DNS-Lookup Limit Checker",
+    subtitle:
+      "RFC 7208 breaks email delivery when recursive SPF includes exceed 10 DNS lookups. Trace your full include tree, count void lookups, and catch PermErrors automatically via web or API.",
+  },
+  "/dmarc-checker": {
+    path: "/dmarc-checker",
+    title: "Free DMARC Policy, Alignment & Reporting Checker + API — MailAuth Audit",
+    metaDescription:
+      "Inspect _dmarc TXT records for p=reject/quarantine enforcement, subdomain protection (sp=), pct rollout, adkim/aspf alignment, and rua/ruf reporting URIs with copy-paste fixes.",
+    h1: "DMARC Policy, Alignment & Reporting Auditor",
+    subtitle:
+      "Verify Google & Yahoo bulk-sender DMARC compliance, detect monitoring-only p=none gaps, audit subdomain spoofing exposure, and generate ready-to-paste DNS records.",
+  },
+  "/mta-sts-checker": {
+    path: "/mta-sts-checker",
+    title: "Free MTA-STS & TLS-RPT Validator — Check .well-known/mta-sts.txt MX Alignment",
+    metaDescription:
+      "Validate RFC 8461 MTA-STS DNS records, fetch https://mta-sts.domain/.well-known/mta-sts.txt without redirects, verify wildcard MX host alignment, and inspect RFC 8460 TLS-RPT.",
+    h1: "MTA-STS & SMTP TLS-RPT Policy Validator",
+    subtitle:
+      "Verify your _mta-sts TXT record, confirm your HTTPS policy file serves cleanly without RFC-forbidden redirects, and verify every live MX host matches your MTA-STS policy patterns.",
+  },
+  "/dkim-key-checker": {
+    path: "/dkim-key-checker",
+    title: "Free DKIM Selector & RSA 2048-Bit Key Length Checker + API",
+    metaDescription:
+      "Probe common or custom DKIM selectors, measure exact RSA bit length (1024 vs 2048 vs 4096) or Ed25519 keys from ASN.1 DER, and catch revoked or testing-mode (t=y) keys.",
+    h1: "DKIM Selector & Cryptographic Key-Length Checker",
+    subtitle:
+      "Automatically probe provider-matched DKIM selectors (Google Workspace, Microsoft 365, Postmark, Resend, Mandrill) or check custom selectors to flag weak 1024-bit RSA keys.",
+  },
+};
+
+export function renderSitemapXml(baseUrl: string): string {
+  const clean = baseUrl.replace(/\/$/, "");
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = Object.keys(MAILAUTH_SEO_PAGES)
+    .map(
+      (p) =>
+        `  <url><loc>${clean}${p === "/" ? "" : p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+}
+
+export function renderLandingHtml(
+  rapidApiUrl: string,
+  baseUrl: string,
+  pagePath = "/"
+): string {
+  const page = MAILAUTH_SEO_PAGES[pagePath] ?? MAILAUTH_SEO_PAGES["/"]!;
   const safeRapidUrl = rapidApiUrl.replace(/"/g, "&quot;");
-  const safeBaseUrl = baseUrl.replace(/"/g, "&quot;");
+  const safeBaseUrl = baseUrl.replace(/\/$/, "").replace(/"/g, "&quot;");
+  const canonical = `${safeBaseUrl}${page.path === "/" ? "" : page.path}`;
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "MailAuth Audit",
+    url: canonical,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    description: page.metaDescription,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  });
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MailAuth Audit — Free SPF 10-Lookup, DMARC, DKIM & MTA-STS Checker + API</title>
-  <meta name="description" content="Instant email deliverability & authentication grader. Recursively check RFC 7208 SPF 10-lookup limits, DMARC policy, DKIM key strength, MTA-STS, TLS-RPT, and BIMI — with a developer-ready REST & MCP API." />
+  <title>${esc(page.title)}</title>
+  <meta name="description" content="${esc(page.metaDescription)}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:title" content="${esc(page.title)}" />
+  <meta property="og:description" content="${esc(page.metaDescription)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="${canonical}" />
+  <script type="application/ld+json">${jsonLd}</script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -32,16 +126,16 @@ export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string 
       min-height: 100vh;
     }
     .wrap { max-width: 960px; margin: 0 auto; padding: 36px 20px 72px; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 42px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 40px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
     .badge { font-size: 0.72rem; background: rgba(59,130,246,0.18); color: #93c5fd; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(59,130,246,0.35); }
-    nav { display: flex; gap: 16px; align-items: center; font-size: 0.9rem; }
+    nav { display: flex; gap: 14px; align-items: center; font-size: 0.88rem; flex-wrap: wrap; }
     nav a { color: var(--muted); text-decoration: none; }
     nav a:hover { color: var(--text); }
     .btn-cta { background: var(--accent); color: #fff !important; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
     .btn-cta:hover { background: var(--accent-hover); }
-    h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.03em; }
-    .sub { color: var(--muted); font-size: 1.05rem; max-width: 720px; margin: 0 0 28px; }
+    h1 { font-size: clamp(1.85rem, 4vw, 2.7rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.03em; }
+    .sub { color: var(--muted); font-size: 1.04rem; max-width: 740px; margin: 0 0 26px; }
     .search-box {
       display: flex; gap: 10px; flex-wrap: wrap;
       background: var(--card); border: 1px solid var(--border);
@@ -79,30 +173,33 @@ export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string 
     pre { background: #080c14; border: 1px solid var(--border); padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.84rem; color: #cbd5e1; }
     .api-banner { margin-top: 38px; background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(16,185,129,0.1)); border: 1px solid rgba(59,130,246,0.35); border-radius: 14px; padding: 24px; }
     .api-banner h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    .tools-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+    .tools-nav a { color: var(--muted); font-size: 0.84rem; text-decoration: none; border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; }
+    .tools-nav a:hover { color: var(--text); border-color: var(--accent); }
     .err-msg { color: #fca5a5; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); padding: 12px 16px; border-radius: 10px; margin-top: 16px; display: none; }
-    footer { margin-top: 52px; font-size: 0.84rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 18px; }
+    footer { margin-top: 48px; font-size: 0.84rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 18px; }
     footer a { color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand">
+      <a class="brand" href="/">
         <span>MailAuth Audit</span>
         <span class="badge">REST + MCP API</span>
-      </div>
+      </a>
       <nav>
-        <a href="/openapi.json">OpenAPI Spec</a>
-        <a href="#api">API Docs</a>
+        <a href="/spf-lookup-checker">SPF Checker</a>
+        <a href="/dmarc-checker">DMARC</a>
+        <a href="/dkim-key-checker">DKIM</a>
+        <a href="/mta-sts-checker">MTA-STS</a>
+        <a href="https://github.com/SamGetlan/mailauth-audit" target="_blank" rel="noopener">GitHub CLI</a>
         <a class="btn-cta" href="${safeRapidUrl}" target="_blank" rel="noopener">Get API Key</a>
       </nav>
     </header>
 
-    <h1>Email Deliverability &amp; Auth Grader for Developers</h1>
-    <p class="sub">
-      Audit any domain's <strong>SPF 10-lookup chain</strong>, <strong>DMARC</strong>, <strong>DKIM key strength</strong>,
-      <strong>MTA-STS</strong>, <strong>TLS-RPT</strong>, <strong>BIMI</strong>, and <strong>MX providers</strong> in under a second—complete with copy-paste DNS fixes.
-    </p>
+    <h1>${esc(page.h1)}</h1>
+    <p class="sub">${esc(page.subtitle)}</p>
 
     <form id="auditForm" class="search-box">
       <input id="domainInput" type="text" placeholder="Enter domain (e.g. stripe.com)" required autocomplete="off" />
@@ -125,9 +222,9 @@ export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string 
       <h2>Automate Domain Audits in Your SaaS, CRM, or CI/CD</h2>
       <p style="color: var(--muted); margin-top: 0;">
         Audit single domains or batches of up to 25 domains per request via REST or Model Context Protocol (<code>POST /mcp</code>).
-        Built on Cloudflare edge DNS-over-HTTPS with zero rate-limit headaches.
+        Free tier includes 100 API calls/month; Pro unlocks bulk domain auditing at \$15/mo.
       </p>
-      <pre><code>curl "${safeBaseUrl}/v1/audit?domain=stripe.com" \\
+      <pre><code>curl "https://mailauth-audit-spf-10-lookup-dmarc-dkim-mta-sts.p.rapidapi.com/v1/audit?domain=stripe.com" \\
   -H "X-RapidAPI-Key: YOUR_API_KEY"</code></pre>
       <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
         <a class="btn-cta" href="${safeRapidUrl}" target="_blank" rel="noopener">Start Free on RapidAPI</a>
@@ -135,9 +232,17 @@ export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string 
       </div>
     </section>
 
+    <div class="tools-nav">
+      <a href="/spf-lookup-checker">SPF 10-Lookup Checker</a>
+      <a href="/dmarc-checker">DMARC Policy Grader</a>
+      <a href="/dkim-key-checker">DKIM RSA Key-Length Checker</a>
+      <a href="/mta-sts-checker">MTA-STS &amp; TLS-RPT Validator</a>
+      <a href="https://euinvoice-api.getlancreations.workers.dev" target="_blank" rel="noopener">EU E-Invoice Guard API &rarr;</a>
+    </div>
+
     <footer>
       <span>MailAuth Audit API &mdash; Deterministic RFC 7208 / 7489 / 8461 Email Authentication Engine</span>
-      <span><a href="/health">Status</a> &middot; <a href="/openapi.json">OpenAPI</a></span>
+      <span><a href="/health">Status</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/sitemap.xml">Sitemap</a></span>
     </footer>
   </div>
 
@@ -190,7 +295,7 @@ export function renderLandingHtml(rapidApiUrl: string, baseUrl: string): string 
         const recsHtml = data.recommended_dns_records.length
           ? '<div class="card" style="margin-top:14px;"><div class="metric-label" style="margin-bottom:10px;">Recommended Copy-Paste DNS Records</div>' +
             data.recommended_dns_records.map(r =>
-              '<pre><code>' + esc(r.type + '  ' + r.host + '  "' + r.value + '"') + '\n# ' + esc(r.reason) + '</code></pre>'
+              '<pre><code>' + esc(r.type + '  ' + r.host + '  "' + r.value + '"') + '\\n# ' + esc(r.reason) + '</code></pre>'
             ).join('') + '</div>'
           : '';
 

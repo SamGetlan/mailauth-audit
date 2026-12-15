@@ -3,7 +3,7 @@ import { cors } from "hono/cors";
 import { auditDomain } from "./audit.js";
 import { handleMcpRequest } from "./mcp.js";
 import { buildOpenApiSpec } from "./openapi.js";
-import { renderLandingHtml } from "./ui.js";
+import { MAILAUTH_SEO_PAGES, renderLandingHtml, renderSitemapXml } from "./ui.js";
 
 export interface Env {
   APP_NAME?: string;
@@ -74,10 +74,17 @@ app.use("/v1/*", async (c, next) => {
   return next();
 });
 
-app.get("/", (c) => {
+for (const pagePath of Object.keys(MAILAUTH_SEO_PAGES)) {
+  app.get(pagePath, (c) => {
+    const origin = new URL(c.req.url).origin;
+    const rapidUrl = c.env?.RAPIDAPI_URL ?? "https://rapidapi.com";
+    return c.html(renderLandingHtml(rapidUrl, origin, pagePath));
+  });
+}
+
+app.get("/sitemap.xml", (c) => {
   const origin = new URL(c.req.url).origin;
-  const rapidUrl = c.env?.RAPIDAPI_URL ?? "https://rapidapi.com";
-  return c.html(renderLandingHtml(rapidUrl, origin));
+  return c.body(renderSitemapXml(origin), 200, { "Content-Type": "application/xml; charset=utf-8" });
 });
 
 app.get("/health", (c) =>
@@ -94,9 +101,10 @@ app.get("/openapi.json", (c) => {
   return c.json(buildOpenApiSpec(origin));
 });
 
-app.get("/robots.txt", (c) =>
-  c.text("User-agent: *\nAllow: /\nDisallow: /v1/\nDisallow: /api/\n")
-);
+app.get("/robots.txt", (c) => {
+  const origin = new URL(c.req.url).origin;
+  return c.text(`User-agent: *\nAllow: /\nDisallow: /v1/\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`);
+});
 
 function parseSelectorsParam(raw?: string): string[] | undefined {
   if (!raw) return undefined;
